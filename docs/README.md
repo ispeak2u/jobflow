@@ -1,22 +1,22 @@
 # TalentFlow
 
 TalentFlow is a local, single-user job search command center built for a Talent
-Acquisition professional. It scrapes remote TA/recruiting roles from a dozen job
-boards, lets you triage results, auto-applies via Playwright where possible, and
-tracks every application from "Applied" through to "Offer".
+Acquisition professional. It finds remote TA/recruiting roles via legitimate
+job search APIs, lets you triage results, auto-applies via Playwright where
+possible, and tracks every application from "Applied" through to "Offer".
 
 ## Features
 
 - **Smart title expansion** - seed job titles are expanded into a broader set of
   recruiter-related titles using the Claude API, streamed live in Settings.
-- **Multi-board scraping** - RemoteOK, We Work Remotely, Greenhouse, Lever, and
-  Google Jobs are scraped via reliable public APIs/feeds. LinkedIn, Indeed,
-  ZipRecruiter, Glassdoor, Wellfound, FlexJobs, and Jobright.ai are scraped
-  best-effort (see [PLAYWRIGHT_NOTES.md](PLAYWRIGHT_NOTES.md) for ToS risks).
+- **API-based job search** - JSearch (RapidAPI) aggregates LinkedIn, Indeed,
+  Glassdoor, ZipRecruiter, and more; RemoteOK and We Work Remotely's RSS feed
+  add additional remote TA/HR listings. See
+  [PLAYWRIGHT_NOTES.md](PLAYWRIGHT_NOTES.md) for source details.
 - **Remote-only filter** - hybrid/onsite/relocation-required postings are
   filtered out before they ever reach the UI.
-- **Live scrape progress** - a Server-Sent-Events stream reports per-board
-  status as the scrape runs, with 4-hour result caching.
+- **Live search progress** - a Server-Sent-Events stream reports per-source
+  status as the search runs, with 4-hour result caching.
 - **Job triage** - each result card supports Apply via Playwright, Open Link,
   Save for Later, and Skip, with filtering/sorting by board, date, salary,
   and keyword.
@@ -71,8 +71,10 @@ See `.env.example` for the full list of variables:
 
 - `ANTHROPIC_API_KEY` - required for title expansion
 - `ANTHROPIC_MODEL` - defaults to `claude-sonnet-4-6`
+- `RAPIDAPI_KEY` - required for JSearch job search
+- `JSEARCH_BASE_URL` - defaults to `https://jsearch.p.rapidapi.com`
 - `DATABASE_URL` - defaults to `sqlite:///./talentflow.db`
-- `SEARCH_CACHE_HOURS` - how long scrape results are cached per board (default 4)
+- `SEARCH_CACHE_HOURS` - how long search results are cached per source (default 4)
 - `FRONTEND_ORIGIN` - CORS origin for the Vite dev server
 
 ## Project structure
@@ -82,10 +84,10 @@ frontend layout.
 
 ## Risks and disclosures
 
-Several scrapers and auto-apply handlers interact with sites (LinkedIn, Indeed,
-Glassdoor, ZipRecruiter, Wellfound, FlexJobs, Jobright, Workday) whose Terms of
-Service prohibit automation. Read [PLAYWRIGHT_NOTES.md](PLAYWRIGHT_NOTES.md)
-before relying on those boards/handlers.
+Auto-apply handlers (LinkedIn, Indeed, Greenhouse, Lever, Workday) interact
+with sites whose Terms of Service may restrict automation. Read
+[PLAYWRIGHT_NOTES.md](PLAYWRIGHT_NOTES.md) before relying on those handlers.
+Job search itself uses only licensed/public APIs and feeds.
 
 ## Roadmap
 

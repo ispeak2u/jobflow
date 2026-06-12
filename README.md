@@ -20,3 +20,15 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## Create Desktop Shortcut (Windows)
+After installing dependencies, run this once in PowerShell:
+
+python scripts/generate_icon.py
+powershell -ExecutionPolicy Bypass -File scripts/create_shortcut.ps1
+
+A TalentFlow icon will appear on your Desktop.
+Double-click it anytime to launch the app.
+
+To stop the app double-click stop_talentflow.bat in the scripts folder
+or simply close the two terminal windows that open.

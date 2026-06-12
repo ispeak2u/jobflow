@@ -9,7 +9,7 @@ from app.models import ExpandedTitle
 from app.routers.profile import get_or_create_profile
 from app.schemas import ExpandedTitleOut
 from app.services.claude_service import parse_titles_json, stream_title_expansion
-from app.services.scraper_service import run_search
+from app.services.job_search import run_search
 
 router = APIRouter(prefix="/search", tags=["search"])
 

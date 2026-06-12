@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.1.0] - 2026-06-12
+### Changed
+- Replaced Playwright scraping with JSearch RapidAPI integration
+- Replaced BeautifulSoup scraping with RemoteOK public API
+- Replaced Indeed/LinkedIn scraping with We Work Remotely RSS feed
+- Playwright now used for auto-apply only — never for searching
+### Added
+- Windows desktop shortcut with custom TF navy icon
+- start_talentflow.bat one-click launcher
+- stop_talentflow.bat clean shutdown script
+### Removed
+- beautifulsoup4 dependency
+- fake-useragent dependency
+- All direct LinkedIn/Indeed scraping code
+
 ## [0.1.0] - Initial build
 
 ### Added

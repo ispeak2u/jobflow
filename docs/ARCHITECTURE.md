@@ -24,16 +24,9 @@ multi-tenancy - all data belongs to one user.
         automation.py         Playwright auto-apply session start/poll/answer
       services/
         claude_service.py    Claude streaming title expansion
-        scraper_service.py    scrape orchestrator (cache, dedupe, SSE progress)
+        job_search.py        search orchestrator (JSearch, RemoteOK, WWR RSS;
+                              cache, dedupe, SSE progress)
         csv_service.py        application CSV export
-      scrapers/
-        base.py              shared dataclasses/helpers (ScrapedJob, remote
-                              filter, title matching, salary parsing)
-        remoteok.py, weworkremotely.py, greenhouse.py, lever.py,
-        google_jobs.py        reliable scrapers (public APIs/feeds)
-        linkedin.py, indeed.py, ziprecruiter.py, glassdoor.py,
-        wellfound.py, flexjobs.py, jobright.py
-                             best-effort scrapers, degrade gracefully
       automation/
         session.py           AutomationSession state + pause/resume
         detect.py             ATS detection from job URL
@@ -50,17 +43,17 @@ multi-tenancy - all data belongs to one user.
 
 ## Data flow
 
-### Scraping
+### Job search
 
 1. The frontend calls `GET /search/run` (SSE). The backend builds the search
    title list (profile `target_titles` + Claude-expanded titles).
-2. For each board, the orchestrator checks `search_cache` - if the board was
-   scraped within `SEARCH_CACHE_HOURS`, it's skipped (unless `force_refresh`).
-3. Otherwise the board's scraper runs, results are filtered for remote-only
-   and title relevance, deduped by `url`, and inserted as `Job` rows with
+2. For each source (JSearch, RemoteOK, We Work Remotely), the orchestrator
+   checks `search_cache` - if the source was queried within
+   `SEARCH_CACHE_HOURS`, it's skipped (unless `force_refresh`).
+3. Otherwise the source is queried, results are filtered for remote-only
+   and title/tag relevance, deduped by `url`, and inserted as `Job` rows with
    `status="new"`.
-4. A `{board, status, count}` event is streamed after each board; the
-   orchestrator waits a random 2-5s between boards.
+4. A `{board, status, count}` event is streamed after each source completes.
 
 ### Title expansion
 

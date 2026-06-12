@@ -89,3 +89,10 @@ generators create and close their own `SessionLocal()`.
 - "New jobs since last visit" uses an in-memory `_last_viewed_at` timestamp
   (resets on backend restart) - acceptable for a single-user local app, noted
   as a roadmap item to persist if needed.
+
+## Session 2 — 2026-06-12
+- Replaced all web scraping with legitimate APIs (JSearch, RemoteOK, WWR RSS)
+- Added Windows desktop shortcut with custom TF icon
+- Added start/stop batch scripts
+- Removed beautifulsoup4 and fake-useragent dependencies
+- App now fully TOS-compliant for job searching
