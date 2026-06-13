@@ -47,7 +47,7 @@ def export_applications(status: str | None = None, db: Session = Depends(get_db)
 
     csv_content = applications_to_csv(applications)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    filename = f"talentflow_applications_{today}.csv"
+    filename = f"jobflow_applications_{today}.csv"
     return StreamingResponse(
         iter([csv_content]),
         media_type="text/csv",

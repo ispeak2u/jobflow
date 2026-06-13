@@ -6,7 +6,7 @@ from app.config import settings
 from app.database import init_db
 from app.routers import applications, automation, dashboard, jobs, profile, search
 
-app = FastAPI(title="TalentFlow API")
+app = FastAPI(title="JobFlow API")
 
 app.add_middleware(
     CORSMiddleware,

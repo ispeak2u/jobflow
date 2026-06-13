@@ -2,12 +2,12 @@
 
 ## Overview
 
-TalentFlow is a local-only, single-user app: a FastAPI backend backed by SQLite,
+JobFlow is a local-only, single-user app: a FastAPI backend backed by SQLite,
 and a React + TypeScript + Tailwind frontend. There is no authentication and no
 multi-tenancy - all data belongs to one user.
 
 ```
-/TalentFlow
+/JobFlow
   /backend
     app/
       main.py            FastAPI app, CORS, static mounts, router registration

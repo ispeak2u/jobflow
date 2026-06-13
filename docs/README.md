@@ -1,6 +1,6 @@
-# TalentFlow
+# JobFlow
 
-TalentFlow is a local, single-user job search command center built for a Talent
+JobFlow is a local, single-user job search command center built for a Talent
 Acquisition professional. It finds remote TA/recruiting roles via legitimate
 job search APIs, lets you triage results, auto-applies via Playwright where
 possible, and tracks every application from "Applied" through to "Offer".
@@ -51,7 +51,7 @@ uvicorn app.main:app --reload
 ```
 
 The API runs at `http://127.0.0.1:8000` and serves interactive docs at `/docs`.
-SQLite tables are created automatically on first startup (`talentflow.db`).
+SQLite tables are created automatically on first startup (`jobflow.db`).
 
 ### Frontend
 
@@ -73,7 +73,7 @@ See `.env.example` for the full list of variables:
 - `ANTHROPIC_MODEL` - defaults to `claude-sonnet-4-6`
 - `RAPIDAPI_KEY` - required for JSearch job search
 - `JSEARCH_BASE_URL` - defaults to `https://jsearch.p.rapidapi.com`
-- `DATABASE_URL` - defaults to `sqlite:///./talentflow.db`
+- `DATABASE_URL` - defaults to `sqlite:///./jobflow.db`
 - `SEARCH_CACHE_HOURS` - how long search results are cached per source (default 4)
 - `FRONTEND_ORIGIN` - CORS origin for the Vite dev server
 

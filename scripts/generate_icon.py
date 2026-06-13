@@ -1,4 +1,4 @@
-"""Generate the TalentFlow desktop icon (scripts/talentflow.ico). Run once during setup."""
+"""Generate the JobFlow desktop icon (scripts/jobflow.ico). Run once during setup."""
 
 from pathlib import Path
 
@@ -11,8 +11,8 @@ try:
 except OSError:
     font = ImageFont.load_default()
 
-draw.text((64, 80), 'TF', fill='#2D7DD2', font=font)
+draw.text((64, 80), 'JF', fill='#2D7DD2', font=font)
 
-out_path = Path(__file__).resolve().parent / 'talentflow.ico'
+out_path = Path(__file__).resolve().parent / 'jobflow.ico'
 img.save(out_path, format='ICO', sizes=[(256, 256), (128, 128), (64, 64), (32, 32), (16, 16)])
 print(f"Saved {out_path}")

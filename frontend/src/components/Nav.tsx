@@ -13,7 +13,7 @@ export default function Nav() {
     <header className="bg-navy text-white">
       <div className="mx-auto max-w-7xl px-4 flex items-center justify-between h-16">
         <div className="flex items-center gap-2">
-          <span className="text-xl font-semibold tracking-tight">TalentFlow</span>
+          <span className="text-xl font-semibold tracking-tight">JobFlow</span>
         </div>
         <nav className="flex gap-1">
           {tabs.map((tab) => (

@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.2.0] - 2026-06-13
+### Changed
+- Renamed the app from TalentFlow to JobFlow throughout the codebase
+  (frontend UI, API title, docs, scripts, and SQLite database file)
+- Renamed `start_talentflow.bat` / `stop_talentflow.bat` to
+  `start_jobflow.bat` / `stop_jobflow.bat`
+- Regenerated the desktop icon with "JF" lettering (same navy color)
+
 ## [1.1.0] - 2026-06-12
 ### Changed
 - Replaced Playwright scraping with JSearch RapidAPI integration
@@ -10,8 +18,8 @@ All notable changes to this project are documented in this file.
 - Playwright now used for auto-apply only — never for searching
 ### Added
 - Windows desktop shortcut with custom TF navy icon
-- start_talentflow.bat one-click launcher
-- stop_talentflow.bat clean shutdown script
+- start_talentflow.bat one-click launcher (later renamed to start_jobflow.bat)
+- stop_talentflow.bat clean shutdown script (later renamed to stop_jobflow.bat)
 ### Removed
 - beautifulsoup4 dependency
 - fake-useragent dependency

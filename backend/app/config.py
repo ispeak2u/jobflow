@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-sonnet-4-6"
     rapidapi_key: str = ""
     jsearch_base_url: str = "https://jsearch.p.rapidapi.com"
-    database_url: str = "sqlite:///./talentflow.db"
+    database_url: str = "sqlite:///./jobflow.db"
     search_cache_hours: int = 4
     frontend_origin: str = "http://localhost:5173"
 

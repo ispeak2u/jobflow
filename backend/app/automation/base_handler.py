@@ -174,7 +174,7 @@ def confirm_before_submit(session, page: Page, submit_texts: list[str]) -> bool:
     """
     answer = session.ask(
         "Review the application in the browser window. Reply 'submit' to let "
-        "TalentFlow click the final submit button, or anything else to leave "
+        "JobFlow click the final submit button, or anything else to leave "
         "it for you to submit manually."
     )
     if answer.strip().lower() == "submit":

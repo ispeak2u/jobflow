@@ -1,9 +1,10 @@
 $WshShell = New-Object -ComObject WScript.Shell
-$Shortcut = $WshShell.CreateShortcut("$env:USERPROFILE\Desktop\TalentFlow.lnk")
-$Shortcut.TargetPath = "$PSScriptRoot\start_talentflow.bat"
+$DesktopPath = $WshShell.SpecialFolders("Desktop")
+$Shortcut = $WshShell.CreateShortcut("$DesktopPath\JobFlow.lnk")
+$Shortcut.TargetPath = "$PSScriptRoot\start_jobflow.bat"
 $Shortcut.WorkingDirectory = $PSScriptRoot
-$Shortcut.IconLocation = "$PSScriptRoot\talentflow.ico"
-$Shortcut.Description = "Launch TalentFlow Job Search App"
+$Shortcut.IconLocation = "$PSScriptRoot\jobflow.ico"
+$Shortcut.Description = "Launch JobFlow Job Search App"
 $Shortcut.WindowStyle = 1
 $Shortcut.Save()
-Write-Host "TalentFlow shortcut created on Desktop!"
+Write-Host "JobFlow shortcut created on Desktop!"

@@ -1,4 +1,4 @@
-# TalentFlow
+# JobFlow
 
 A local, single-user job search command center for Talent Acquisition professionals — scrape remote TA/recruiting roles across a dozen job boards, triage them, auto-apply with Playwright, and track every application through to offer.
 
@@ -27,8 +27,8 @@ After installing dependencies, run this once in PowerShell:
 python scripts/generate_icon.py
 powershell -ExecutionPolicy Bypass -File scripts/create_shortcut.ps1
 
-A TalentFlow icon will appear on your Desktop.
+A JobFlow icon will appear on your Desktop.
 Double-click it anytime to launch the app.
 
-To stop the app double-click stop_talentflow.bat in the scripts folder
+To stop the app double-click stop_jobflow.bat in the scripts folder
 or simply close the two terminal windows that open.

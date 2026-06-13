@@ -2,6 +2,20 @@
 
 Notes from the initial build, in roughly chronological order.
 
+## 2026-06-13 - Rename TalentFlow -> JobFlow
+
+- Renamed the app from TalentFlow to JobFlow across the frontend (browser
+  title, navbar), backend (FastAPI title, User-Agent strings, auto-apply
+  prompt text), docs, and scripts.
+- Renamed `start_talentflow.bat`/`stop_talentflow.bat` to
+  `start_jobflow.bat`/`stop_jobflow.bat`, updating window titles and the
+  desktop shortcut launcher to match.
+- Renamed the SQLite database to `jobflow.db` (config default, `.env`,
+  `.env.example`, docs) and the CSV export filename to
+  `jobflow_applications_{date}.csv`.
+- Regenerated the desktop icon with "JF" lettering in the same navy color
+  scheme and re-ran `create_shortcut.ps1` to refresh the Desktop shortcut.
+
 ## Environment setup
 
 - Installed Python 3.12 via winget (the pre-existing `python` on PATH was a

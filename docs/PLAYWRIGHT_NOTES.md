@@ -1,9 +1,9 @@
 # Playwright Automation & Job Search Notes
 
-TalentFlow searches for jobs exclusively via legitimate APIs/feeds (JSearch,
+JobFlow searches for jobs exclusively via legitimate APIs/feeds (JSearch,
 RemoteOK, We Work Remotely) - see `app/services/job_search.py`. Playwright is
 reserved for the auto-apply module and is never used for searching. This
-document summarizes the risk per apply handler and how TalentFlow degrades
+document summarizes the risk per apply handler and how JobFlow degrades
 gracefully.
 
 ## Job search sources (APIs/feeds - low risk)

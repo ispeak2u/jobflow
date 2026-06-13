@@ -214,7 +214,7 @@ REMOTEOK_TA_TAGS = {"recruiting", "hr", "talent", "sourcing"}
 
 
 async def search_remoteok(titles: list[str]) -> list[JobResult]:
-    headers = {"User-Agent": "Mozilla/5.0 (TalentFlow job search tool)"}
+    headers = {"User-Agent": "Mozilla/5.0 (JobFlow job search tool)"}
     async with httpx.AsyncClient(timeout=20, headers=headers) as client:
         resp = await client.get(REMOTEOK_API_URL)
         resp.raise_for_status()
@@ -270,7 +270,7 @@ WWR_HR_FEED_URL = "https://weworkremotely.com/categories/remote-hr-jobs.rss"
 
 
 async def search_weworkremotely(titles: list[str]) -> list[JobResult]:
-    headers = {"User-Agent": "Mozilla/5.0 (TalentFlow job search tool)"}
+    headers = {"User-Agent": "Mozilla/5.0 (JobFlow job search tool)"}
     results: list[JobResult] = []
 
     async with httpx.AsyncClient(timeout=20, headers=headers) as client:
