@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api, BASE } from '../api/client'
 import type { Resume, ScreeningAnswer, UserProfile } from '../api/client'
+import JFBadge from '../components/JFBadge'
 import { useProfile } from '../hooks/useProfile'
 
 const DEFAULT_SCREENING_QUESTIONS = [
@@ -561,7 +562,10 @@ export default function Settings() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-semibold text-navy mb-4">Settings</h1>
+      <h1 className="text-2xl font-semibold text-navy mb-4 flex items-center gap-2">
+        <JFBadge size={26} />
+        Settings
+      </h1>
       <form onSubmit={save} className="space-y-6">
         <div className="bg-card rounded-lg shadow p-5 grid grid-cols-2 gap-4">
           {field('name', 'Full Name')}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 import type { AutomationStatus, Job } from '../api/client'
 import FilterBar from '../components/FilterBar'
+import JFBadge from '../components/JFBadge'
 import JobCard from '../components/JobCard'
 import ProgressPanel from '../components/ProgressPanel'
 import SidePanel from '../components/SidePanel'
@@ -42,7 +43,10 @@ export default function JobSearch() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold text-navy">Job Search</h1>
+      <h1 className="text-2xl font-semibold text-navy flex items-center gap-2">
+        <JFBadge size={26} />
+        Job Search
+      </h1>
 
       <ProgressPanel onComplete={handleSearchComplete} onPartialUpdate={softReload} />
 

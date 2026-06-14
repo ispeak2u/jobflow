@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import JFBadge from '../components/JFBadge'
 import { useDashboard } from '../hooks/useDashboard'
 
 const STATUS_COLORS: Record<string, string> = {
@@ -31,7 +32,10 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-navy">Dashboard</h1>
+        <h1 className="text-2xl font-semibold text-navy flex items-center gap-2">
+          <JFBadge size={26} />
+          Dashboard
+        </h1>
         <button
           type="button"
           onClick={() => navigate('/search')}

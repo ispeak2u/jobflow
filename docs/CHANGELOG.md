@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.4.0] - 2026-06-14
+### Added
+- JF favicon in browser tab across all browsers (SVG primary, ICO/PNG fallbacks,
+  Apple Touch Icon)
+- `scripts/generate_assets.py` — Pillow script to regenerate all icon sizes from scratch
+- Navbar logo: accent-blue JF mark on every page, collapses to icon-only on mobile
+- App loading splash screen: navy overlay, animated JF logo, auto-dismisses after
+  1.5 s, only shown once per session
+- Page title JF badge icon on Dashboard, Job Search, Saved Jobs, Applications, Settings
+
 ## [1.3.0] - 2026-06-14
 ### Added
 - Screening Questions Manager: full inline edit of both question and answer, Load

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BASE } from '../api/client'
+import JFBadge from '../components/JFBadge'
 import { useApplications } from '../hooks/useApplications'
 
 const STATUS_OPTIONS = ['Applied', 'Phone Screen', 'Interview', 'Offer', 'Rejected', 'Withdrew']
@@ -37,7 +38,10 @@ export default function Applications() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-navy">Applications</h1>
+        <h1 className="text-2xl font-semibold text-navy flex items-center gap-2">
+          <JFBadge size={26} />
+          Applications
+        </h1>
         <div className="flex items-center gap-2">
           <select
             value={statusFilter}

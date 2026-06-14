@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api/client'
+import JFBadge from '../components/JFBadge'
 import JobCard from '../components/JobCard'
 import { useJobs } from '../hooks/useJobs'
 
@@ -39,7 +40,10 @@ export default function SavedJobs() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-navy">Saved Jobs</h1>
+        <h1 className="text-2xl font-semibold text-navy flex items-center gap-2">
+          <JFBadge size={26} />
+          Saved Jobs
+        </h1>
         <div className="flex gap-2">
           <button
             type="button"

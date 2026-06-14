@@ -2,6 +2,42 @@
 
 Notes from the initial build, in roughly chronological order.
 
+## Session 5 — 2026-06-14
+
+### Favicon & Browser Tab Icon
+- Replaced the generic Vite favicon with a JobFlow-branded SVG: navy rounded square with
+  "JF" in electric blue (#2D7DD2). Updated `frontend/public/favicon.svg`.
+- Created `scripts/generate_assets.py` (uses Pillow) to produce all raster sizes from
+  scratch with proper font centering and alpha-aware compositing:
+  - `scripts/jobflow.ico` — multi-resolution ICO (256/128/64/32/16)
+  - `frontend/public/favicon.ico` — browser ICO fallback
+  - `frontend/public/favicon-16x16.png` — small PNG
+  - `frontend/public/favicon-32x32.png` — standard PNG
+  - `frontend/public/apple-touch-icon.png` — 180×180 solid-background PNG for iOS
+- `frontend/index.html` now links all four favicon variants with correct `sizes=` and
+  `type=` attributes; SVG is the primary (modern) hint, ICO is the fallback.
+
+### Navbar Logo
+- `Nav.tsx` now renders an inline SVG `JFLogoMark` (accent-blue rounded square +
+  white "JF") as a clickable `<Link to="/">` on the left of every page.
+- "JobFlow" wordmark hidden on small screens (`hidden sm:block`) so mobile shows only
+  the icon.
+- Added `end` prop to the Dashboard `NavLink` to prevent it staying active on all routes.
+
+### Splash Screen
+- New `SplashScreen.tsx` component: navy full-screen overlay, large JF mark in
+  accent blue with white "JF", "JobFlow" wordmark, and "AI-powered job search" tagline.
+- Content animates in with `splash-fade-in` keyframe (scale + opacity, 0.45 s).
+- Auto-dismisses after 1.5 s with a 0.5 s CSS `transition-opacity` fade-out.
+- `App.tsx` uses `sessionStorage` key `jobflow:splash_shown` so the splash only
+  appears on the first tab load, not on React Router navigation between pages.
+
+### Page Title Icons
+- Created `JFBadge.tsx` — tiny reusable SVG component (navy rounded square + blue "JF")
+  sized via a `size` prop (default 24 px).
+- Added `<JFBadge size={26} />` to the `<h1>` on all five pages: Dashboard, Job Search,
+  Saved Jobs, Applications, Settings.
+
 ## Session 4 — 2026-06-14
 
 ### Screening Questions Manager
