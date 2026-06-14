@@ -1,21 +1,25 @@
 @echo off
-title JobFlow
-echo Starting JobFlow...
+title JobFlow Launcher
+echo ================================
+echo    Starting JobFlow...
+echo ================================
 
-:: Start backend in new window
-start "JobFlow Backend" cmd /k "cd /d %~dp0..\backend && uvicorn app.main:app --reload"
+:: Start Backend with virtual environment activated
+start "JobFlow Backend" cmd /k "cd /d "C:\Paul Alfred 2024\AI Projects\Talentful\backend" && .venv\Scripts\activate && uvicorn app.main:app --reload"
 
-:: Wait 3 seconds for backend to start
-timeout /t 6 /nobreak > nul
+echo Waiting for backend to start...
+timeout /t 15 /nobreak > nul
 
-:: Start frontend in new window
-start "JobFlow Frontend" cmd /k "cd /d %~dp0..\frontend && npm run dev"
+:: Start Frontend
+start "JobFlow Frontend" cmd /k "cd /d "C:\Paul Alfred 2024\AI Projects\Talentful\frontend" && npm run dev"
 
-:: Wait 4 seconds for frontend to compile
-timeout /t 8 /nobreak > nul
+echo Waiting for frontend to compile...
+timeout /t 12 /nobreak > nul
 
-:: Open browser
+:: Open in Chrome
 start chrome http://localhost:5173
 
-echo JobFlow is running!
-echo Close the Backend and Frontend windows to stop the app.
+echo ================================
+echo    JobFlow is running!
+echo    http://localhost:5173
+echo ================================
