@@ -4,6 +4,40 @@ import { api, BASE } from '../api/client'
 import type { Resume, ScreeningAnswer, UserProfile } from '../api/client'
 import { useProfile } from '../hooks/useProfile'
 
+const DEFAULT_SCREENING_QUESTIONS = [
+  { question_pattern: 'Are you at least 18 years of age?', answer: 'Yes' },
+  { question_pattern: 'Are you legally authorized to work in this country?', answer: 'Yes' },
+  { question_pattern: 'Will you now or in the future require sponsorship?', answer: 'No' },
+  { question_pattern: 'Are you willing to undergo a background check?', answer: 'Yes' },
+  { question_pattern: 'Do you have reliable internet for remote work?', answer: 'Yes' },
+  { question_pattern: 'Are you available for video interviews?', answer: 'Yes' },
+  { question_pattern: 'Are you a US citizen or permanent resident?', answer: '' },
+  { question_pattern: 'What is your desired salary range?', answer: '' },
+  { question_pattern: 'Are you willing to work in different time zones?', answer: 'Yes' },
+  { question_pattern: 'Do you have experience with ATS systems?', answer: 'Yes' },
+]
+
+const LOCATION_OPTIONS = [
+  '🌐 Remote Only',
+  '🏢 Hybrid',
+  '🏙️ Onsite',
+  '🌐🏢 Remote + Hybrid',
+  '🌐🏢🏙️ All Locations',
+]
+
+const WORK_AUTH_OPTIONS = [
+  'US Citizen',
+  'Green Card Holder',
+  'Permanent Resident',
+  'H1-B Visa (Requires Sponsorship)',
+  'H4 EAD',
+  'OPT/CPT (Student Visa)',
+  'TN Visa (Canada/Mexico)',
+  'O-1 Visa',
+  'Refugee/Asylee',
+  'Other (specify)',
+]
+
 function TagListEditor({
   label,
   items,
@@ -70,72 +104,150 @@ function TagListEditor({
   )
 }
 
-function ScreeningAnswers({ answers, onReload }: { answers: ScreeningAnswer[]; onReload: () => void }) {
-  const [question, setQuestion] = useState('')
-  const [answer, setAnswer] = useState('')
+type Draft = { id: number | null; question: string; answer: string }
 
-  const add = async () => {
-    if (!question.trim() || !answer.trim()) return
-    await api.post('/profile/screening-answers', { question_pattern: question, answer })
-    setQuestion('')
-    setAnswer('')
+function ScreeningQuestionsManager({
+  answers,
+  onReload,
+  salaryMin,
+}: {
+  answers: ScreeningAnswer[]
+  onReload: () => void
+  salaryMin?: number | null
+}) {
+  const [drafts, setDrafts] = useState<Draft[]>([])
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    setDrafts(answers.map((a) => ({ id: a.id, question: a.question_pattern, answer: a.answer })))
+  }, [answers])
+
+  const loadDefaults = async () => {
+    const existingLower = answers.map((a) => a.question_pattern.toLowerCase())
+    for (const dq of DEFAULT_SCREENING_QUESTIONS) {
+      if (!existingLower.includes(dq.question_pattern.toLowerCase())) {
+        const answer =
+          dq.question_pattern.toLowerCase().includes('salary') && salaryMin
+            ? `$${salaryMin.toLocaleString()}+`
+            : dq.answer
+        await api.post('/profile/screening-answers', { question_pattern: dq.question_pattern, answer })
+      }
+    }
     onReload()
   }
 
-  const remove = async (id: number) => {
-    await api.delete(`/profile/screening-answers/${id}`)
-    onReload()
+  const saveAll = async () => {
+    setSaving(true)
+    setSaved(false)
+    try {
+      for (const draft of drafts) {
+        if (!draft.question.trim()) continue
+        if (draft.id !== null) {
+          await api.put(`/profile/screening-answers/${draft.id}`, {
+            question_pattern: draft.question,
+            answer: draft.answer,
+          })
+        } else {
+          await api.post('/profile/screening-answers', {
+            question_pattern: draft.question,
+            answer: draft.answer,
+          })
+        }
+      }
+      setSaved(true)
+      onReload()
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const updateAnswer = async (item: ScreeningAnswer, value: string) => {
-    await api.put(`/profile/screening-answers/${item.id}`, {
-      question_pattern: item.question_pattern,
-      answer: value,
-    })
-    onReload()
+  const addNew = () => {
+    setDrafts([...drafts, { id: null, question: '', answer: '' }])
+    setSaved(false)
+  }
+
+  const removeDraft = async (index: number) => {
+    const draft = drafts[index]
+    if (draft.id !== null) {
+      await api.delete(`/profile/screening-answers/${draft.id}`)
+    }
+    setDrafts((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  const updateDraft = (index: number, key: 'question' | 'answer', value: string) => {
+    const next = [...drafts]
+    next[index] = { ...next[index], [key]: value }
+    setDrafts(next)
+    setSaved(false)
   }
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        Standard Screening Q&amp;A (used by Playwright auto-fill)
-      </label>
+      <div className="flex items-center justify-between mb-3">
+        <label className="block text-sm font-medium text-gray-700">
+          Screening Questions (used by Playwright auto-fill)
+        </label>
+        {answers.length === 0 && (
+          <button
+            type="button"
+            onClick={loadDefaults}
+            className="px-3 py-1.5 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
+          >
+            Load Defaults
+          </button>
+        )}
+      </div>
+
       <div className="space-y-2 mb-3">
-        {answers.map((item) => (
-          <div key={item.id} className="flex gap-2 items-center">
-            <span className="flex-1 text-sm text-gray-600 truncate">{item.question_pattern}</span>
+        {drafts.map((draft, i) => (
+          <div key={i} className="flex gap-2 items-center">
             <input
-              className="border border-gray-300 rounded-md px-2 py-1 text-sm w-48"
-              defaultValue={item.answer}
-              onBlur={(e) => updateAnswer(item, e.target.value)}
+              className="border border-gray-300 rounded-md px-2 py-1 text-sm flex-1"
+              placeholder="Question text"
+              value={draft.question}
+              onChange={(e) => updateDraft(i, 'question', e.target.value)}
             />
-            <button type="button" className="text-danger text-sm" onClick={() => remove(item.id)}>
-              Remove
+            <input
+              className="border border-gray-300 rounded-md px-2 py-1 text-sm w-40"
+              placeholder="Answer"
+              value={draft.answer}
+              onChange={(e) => updateDraft(i, 'answer', e.target.value)}
+            />
+            <button
+              type="button"
+              onClick={() => removeDraft(i)}
+              className="text-danger hover:bg-danger/10 rounded px-1.5 py-1 text-base leading-none"
+              title="Delete question"
+            >
+              🗑️
             </button>
           </div>
         ))}
-        {answers.length === 0 && <p className="text-sm text-gray-400">No screening answers saved yet.</p>}
+        {drafts.length === 0 && (
+          <p className="text-sm text-gray-400">
+            No questions yet. Load defaults or add your own.
+          </p>
+        )}
       </div>
-      <div className="flex gap-2">
-        <input
-          className="border border-gray-300 rounded-md px-3 py-1.5 text-sm flex-1"
-          placeholder="Question pattern (e.g. authorized to work)"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-        />
-        <input
-          className="border border-gray-300 rounded-md px-3 py-1.5 text-sm w-40"
-          placeholder="Answer (e.g. Yes)"
-          value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
-        />
+
+      <div className="flex gap-2 items-center">
         <button
           type="button"
-          onClick={add}
-          className="px-3 py-1.5 text-sm rounded-md bg-navy text-white hover:bg-navy/90"
+          onClick={addNew}
+          className="px-3 py-1.5 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
         >
-          Add
+          + Add New Question
         </button>
+        <button
+          type="button"
+          onClick={saveAll}
+          disabled={saving}
+          className="px-3 py-1.5 text-sm rounded-md bg-navy text-white hover:bg-navy/90 disabled:opacity-50"
+        >
+          {saving ? 'Saving...' : 'Save All'}
+        </button>
+        {saved && <span className="text-success text-sm">Saved!</span>}
       </div>
     </div>
   )
@@ -230,17 +342,39 @@ function ResumesEditor({
   )
 }
 
-function TitleExpansionPanel() {
+function TitleExpansionPanel({ onTitlesSelected }: { onTitlesSelected: (titles: string[]) => void }) {
   const [streaming, setStreaming] = useState(false)
   const [output, setOutput] = useState('')
   const [titles, setTitles] = useState<string[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [showPanel, setShowPanel] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+
+  useEffect(() => {
+    if (!titles) return
+    const saved = localStorage.getItem('jobflow:title_selection')
+    let initial: string[]
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved) as string[]
+        initial = parsed.filter((t) => titles.includes(t))
+        if (initial.length === 0) initial = [...titles]
+      } catch {
+        initial = [...titles]
+      }
+    } else {
+      initial = [...titles]
+    }
+    setSelected(new Set(initial))
+    setShowPanel(true)
+  }, [titles])
 
   const run = () => {
     setStreaming(true)
     setOutput('')
     setTitles(null)
     setError(null)
+    setShowPanel(false)
 
     const source = new EventSource(`${BASE}/search/expand-titles/stream`)
     source.addEventListener('chunk', (e) => {
@@ -261,12 +395,24 @@ function TitleExpansionPanel() {
     })
   }
 
+  const toggleTitle = (t: string) => {
+    const next = new Set(selected)
+    if (next.has(t)) next.delete(t)
+    else next.add(t)
+    setSelected(next)
+  }
+
+  const handleUseSelected = () => {
+    const sel = Array.from(selected)
+    localStorage.setItem('jobflow:title_selection', JSON.stringify(sel))
+    onTitlesSelected(sel)
+    setShowPanel(false)
+  }
+
   return (
     <div className="bg-card rounded-lg shadow p-5">
       <div className="flex items-center justify-between mb-2">
-        <label className="block text-sm font-medium text-gray-700">
-          AI Title Expansion (Claude)
-        </label>
+        <label className="block text-sm font-medium text-gray-700">AI Title Expansion (Claude)</label>
         <button
           type="button"
           onClick={run}
@@ -277,21 +423,81 @@ function TitleExpansionPanel() {
         </button>
       </div>
       <p className="text-sm text-gray-500 mb-2">
-        Uses your Target Job Titles above to generate a wider list of related titles for scraping.
+        Uses your Target Job Titles to generate a wider list of related titles for searching.
       </p>
       {error && <p className="text-sm text-danger mb-2">{error}</p>}
-      {output && (
+      {output && !showPanel && (
         <pre className="text-xs bg-gray-50 border border-gray-200 rounded-md p-3 max-h-48 overflow-auto whitespace-pre-wrap">
           {output}
         </pre>
       )}
-      {titles && (
-        <div className="flex flex-wrap gap-2 mt-2">
-          {titles.map((t) => (
-            <span key={t} className="bg-success/10 text-success text-xs px-2 py-1 rounded-md">
-              {t}
+      {titles && !showPanel && (
+        <button
+          type="button"
+          onClick={() => setShowPanel(true)}
+          className="text-xs text-accent hover:underline mt-1"
+        >
+          Show {titles.length} expanded titles ▾
+        </button>
+      )}
+
+      {showPanel && titles && (
+        <div className="mt-3 border border-gray-200 rounded-lg p-4 bg-gray-50">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-sm font-medium text-gray-700">
+              Searching with{' '}
+              <span className="text-accent font-semibold">{selected.size}</span> of{' '}
+              {titles.length} suggested titles
             </span>
-          ))}
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setSelected(new Set(titles))}
+                className="text-xs text-accent hover:underline"
+              >
+                Select All
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelected(new Set())}
+                className="text-xs text-gray-500 hover:underline"
+              >
+                Deselect All
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-1 max-h-56 overflow-y-auto mb-3 pr-1">
+            {titles.map((t) => (
+              <label
+                key={t}
+                className="flex items-center gap-2 text-sm text-gray-700 hover:bg-white rounded px-2 py-1"
+              >
+                <input
+                  type="checkbox"
+                  checked={selected.has(t)}
+                  onChange={() => toggleTitle(t)}
+                  className="shrink-0"
+                />
+                <span className="truncate">{t}</span>
+              </label>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleUseSelected}
+              className="px-3 py-1.5 text-sm rounded-md bg-accent text-white hover:bg-accent/90"
+            >
+              Search With Selected Titles ({selected.size})
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPanel(false)}
+              className="px-3 py-1.5 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -362,8 +568,40 @@ export default function Settings() {
           {field('email', 'Email', 'email')}
           {field('phone', 'Phone')}
           {field('linkedin_url', 'LinkedIn URL')}
-          {field('location', 'Location')}
-          {field('work_auth', 'Work Authorization Status')}
+
+          {/* Location Preference Dropdown */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Location Preference</label>
+            <select
+              className="border border-gray-300 rounded-md px-3 py-1.5 text-sm w-full"
+              value={LOCATION_OPTIONS.includes(form.location) ? form.location : LOCATION_OPTIONS[0]}
+              onChange={(e) => setForm({ ...form, location: e.target.value })}
+            >
+              {LOCATION_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Work Authorization Dropdown */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Work Authorization</label>
+            <select
+              className="border border-gray-300 rounded-md px-3 py-1.5 text-sm w-full"
+              value={form.work_auth || ''}
+              onChange={(e) => setForm({ ...form, work_auth: e.target.value })}
+            >
+              <option value="">— Select —</option>
+              {WORK_AUTH_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {field('salary_min', 'Minimum Salary Expectation', 'number')}
         </div>
 
@@ -377,7 +615,11 @@ export default function Settings() {
         </div>
 
         <div className="bg-card rounded-lg shadow p-5">
-          <ScreeningAnswers answers={form.screening_answers} onReload={reload} />
+          <ScreeningQuestionsManager
+            answers={form.screening_answers}
+            onReload={reload}
+            salaryMin={form.salary_min}
+          />
         </div>
 
         <div className="bg-card rounded-lg shadow p-5 space-y-4">
@@ -395,7 +637,12 @@ export default function Settings() {
           />
         </div>
 
-        <TitleExpansionPanel />
+        <TitleExpansionPanel
+          onTitlesSelected={(titles) => {
+            setForm({ ...form, target_titles: titles })
+            setSaved(false)
+          }}
+        />
 
         <div className="flex items-center gap-3">
           <button

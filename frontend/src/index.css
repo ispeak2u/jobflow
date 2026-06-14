@@ -18,3 +18,9 @@ body {
   background: var(--color-app-bg);
   color: #1f2937;
 }
+
+button, select, [role="button"],
+input[type="checkbox"], input[type="radio"],
+.clickable, .job-card-action, a {
+  cursor: pointer !important;
+}

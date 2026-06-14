@@ -2,6 +2,68 @@
 
 Notes from the initial build, in roughly chronological order.
 
+## Session 4 — 2026-06-14
+
+### Screening Questions Manager
+- Replaced the plain `ScreeningAnswers` component with a full `ScreeningQuestionsManager`.
+- Both question text and answer are now editable inline (previously question was read-only).
+- Deleted items are removed immediately without resetting other unsaved edits.
+- Added **Load Defaults** button (shown when list is empty) that seeds 10 pre-defined
+  questions via the existing `/profile/screening-answers` POST endpoint; the salary
+  question auto-fills from the user's `salary_min` setting.
+- Added **Save All** button that batch-updates existing records (PUT) and creates new
+  ones (POST) without triggering a full page reload between edits.
+- Red 🗑️ trash-icon delete button per row.
+
+### AI Title Expansion — User Selection Modal
+- After Claude generates expanded titles, an inline panel shows all titles as checkboxes.
+- All titles are checked by default; previously saved selections are restored from
+  `localStorage` key `jobflow:title_selection`.
+- **Select All** / **Deselect All** buttons; live counter shows
+  "Searching with N of M suggested titles".
+- **Search With Selected Titles** saves the selection to localStorage and pushes the
+  chosen titles into `form.target_titles` (saved when the user clicks Save Settings).
+- Panel collapses after use; "Show N expanded titles ▾" link re-opens it.
+
+### Location Dropdown
+- `Settings.tsx`: location field replaced by a `<select>` with five options:
+  🌐 Remote Only · 🏢 Hybrid · 🏙️ Onsite · 🌐🏢 Remote + Hybrid · 🌐🏢🏙️ All Locations.
+- `FilterBar.tsx`: new **Location** dropdown added as the first filter control;
+  defaults to "Remote Only" matching the initial `JobSearch` filter state.
+- `useJobs.ts`: added `location_type` to `JobFilters`. Client-side filtering is applied
+  after the server response so no backend changes were needed. `buildQuery` excludes
+  `location_type` from the URL to keep the API clean.
+- `JobCard.tsx`: each card now shows a small coloured location badge (🌐 Remote /
+  🏢 Hybrid / 🏙️ Onsite) derived from the job's raw location string.
+
+### Work Authorization Dropdown
+- `Settings.tsx`: `work_auth` text field replaced by a `<select>` with 10 visa/status
+  options. The "H1-B Visa (Requires Sponsorship)" option value contains the literal
+  string "Requires Sponsorship" so sponsorship detection requires no extra field.
+- `JobCard.tsx`: a `userNeedsSponsorship` prop (boolean) is passed from `JobSearch`.
+  When true and the job description/title/location contains "no sponsorship" language,
+  a yellow ⚠️ No Sponsorship badge is shown on the card.
+- `JobSearch.tsx`: loads `useProfile()` and computes
+  `userNeedsSponsorship = profile?.work_auth?.includes('Requires Sponsorship')`.
+
+### Cursor Hand Pointer
+- Added a global CSS rule in `index.css` covering `button`, `select`, `[role="button"]`,
+  `input[type="checkbox"]`, `input[type="radio"]`, `.clickable`, `.job-card-action`,
+  and `a` with `cursor: pointer !important`.
+
+### Search Performance
+- `ProgressPanel.tsx`: added **Stop Search** button (red border, visible only while
+  running) that closes the EventSource immediately and resets state.
+- Added a linear progress bar that fills from 0 → 100 % as boards complete
+  (`doneCount / boards.length`); shows a thin animated bar while the first
+  board is still starting.
+- Board badges are now green (done/cached) or red (error) for instant visual status.
+- Added `onPartialUpdate` optional prop to `ProgressPanel`; it fires after each source
+  completes (status `done` or `cached`) so the job list updates without waiting for all
+  sources to finish.
+- `useJobs.ts`: added `softReload` — fetches the latest jobs silently (no loading
+  spinner) and is passed as `onPartialUpdate` in `JobSearch`, giving progressive results.
+
 ## 2026-06-13 - Rename TalentFlow -> JobFlow
 
 - Renamed the app from TalentFlow to JobFlow across the frontend (browser

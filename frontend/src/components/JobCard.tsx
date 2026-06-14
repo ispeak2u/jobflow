@@ -11,6 +11,29 @@ interface Props {
   selected?: boolean
   onToggleSelect?: (jobId: number) => void
   savedAt?: string | null
+  userNeedsSponsorship?: boolean
+}
+
+function getLocationBadge(location: string) {
+  const loc = (location || '').toLowerCase()
+  if (loc.includes('hybrid')) {
+    return { label: '🏢 Hybrid', cls: 'bg-orange-50 text-orange-700 border-orange-200' }
+  }
+  if (loc.includes('remote')) {
+    return { label: '🌐 Remote', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+  }
+  return { label: '🏙️ Onsite', cls: 'bg-sky-50 text-sky-700 border-sky-200' }
+}
+
+function hasNoSponsorshipText(job: Job): boolean {
+  const text = `${job.title} ${job.description || ''} ${job.location}`.toLowerCase()
+  return (
+    text.includes('no sponsorship') ||
+    text.includes('will not sponsor') ||
+    text.includes('cannot sponsor') ||
+    text.includes('sponsorship not available') ||
+    text.includes('not able to sponsor')
+  )
 }
 
 export default function JobCard({
@@ -22,11 +45,15 @@ export default function JobCard({
   selected,
   onToggleSelect,
   savedAt,
+  userNeedsSponsorship,
 }: Props) {
   const [opened, setOpened] = useState(false)
   const [showMarkForm, setShowMarkForm] = useState(false)
   const [salary, setSalary] = useState(job.salary_raw !== 'Not Listed' ? job.salary_raw : '')
   const [notes, setNotes] = useState('')
+
+  const locationBadge = getLocationBadge(job.location)
+  const showSponsorshipWarning = userNeedsSponsorship && hasNoSponsorshipText(job)
 
   const openLink = () => {
     window.open(job.url, '_blank', 'noopener,noreferrer')
@@ -66,6 +93,18 @@ export default function JobCard({
         <span>💰 {formatSalary(job.salary_min, job.salary_max, job.salary_raw)}</span>
         <span>🗓 {formatDaysAgo(job.date_posted || job.date_scraped)}</span>
         {savedAt && <span>📌 Saved {formatDaysAgo(savedAt)}</span>}
+      </div>
+
+      {/* Location + sponsorship badges */}
+      <div className="flex flex-wrap gap-1">
+        <span className={`text-xs px-2 py-0.5 rounded-full border ${locationBadge.cls}`}>
+          {locationBadge.label}
+        </span>
+        {showSponsorshipWarning && (
+          <span className="text-xs px-2 py-0.5 rounded-full border bg-yellow-50 text-yellow-700 border-yellow-200 font-medium">
+            ⚠️ No Sponsorship
+          </span>
+        )}
       </div>
 
       <a

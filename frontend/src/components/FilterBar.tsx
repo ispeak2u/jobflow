@@ -12,6 +12,21 @@ export default function FilterBar({ filters, onChange, sourceBoards }: Props) {
   return (
     <div className="bg-card rounded-lg shadow p-3 flex flex-wrap gap-3 items-end">
       <div>
+        <label className="block text-xs font-medium text-gray-500 mb-1">Location</label>
+        <select
+          className="border border-gray-300 rounded-md px-2 py-1.5 text-sm"
+          value={filters.location_type || 'Remote Only'}
+          onChange={(e) => set({ location_type: e.target.value })}
+        >
+          <option value="Remote Only">🌐 Remote Only</option>
+          <option value="Hybrid">🏢 Hybrid</option>
+          <option value="Onsite">🏙️ Onsite</option>
+          <option value="Remote + Hybrid">🌐🏢 Remote + Hybrid</option>
+          <option value="All Locations">🌐🏢🏙️ All Locations</option>
+        </select>
+      </div>
+
+      <div>
         <label className="block text-xs font-medium text-gray-500 mb-1">Source Board</label>
         <select
           className="border border-gray-300 rounded-md px-2 py-1.5 text-sm"

@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-06-14
+### Added
+- Screening Questions Manager: full inline edit of both question and answer, Load
+  Defaults button (10 pre-seeded Q&A pairs), Save All batch-save, red 🗑️ delete button
+- AI Title Expansion selection modal: checkbox list of all Claude-generated titles with
+  Select All / Deselect All, live count display, persistent localStorage selection
+- Location type dropdown on Settings and Job Search pages (Remote Only / Hybrid /
+  Onsite / Remote + Hybrid / All Locations); defaults to Remote Only
+- Client-side location filtering in `useJobs` via new `location_type` filter field
+- Location badge on every job card (🌐 Remote / 🏢 Hybrid / 🏙️ Onsite)
+- Work Authorization dropdown in Settings (10 visa/status options)
+- ⚠️ No Sponsorship warning badge on job cards for users with sponsorship-requiring
+  visa status when the job description indicates no sponsorship available
+- Global `cursor: pointer` CSS rule covering all interactive elements
+- Stop Search button in ProgressPanel to cancel an in-flight SSE search
+- Linear progress bar in ProgressPanel showing per-source completion percentage
+- `onPartialUpdate` callback in ProgressPanel fired after each source completes
+- `softReload` in `useJobs` for background job-list refresh without a loading spinner
+### Changed
+- Job card board status badges now color-coded: green (done/cached), red (error)
+
 ## [1.2.0] - 2026-06-13
 ### Changed
 - Renamed the app from TalentFlow to JobFlow throughout the codebase

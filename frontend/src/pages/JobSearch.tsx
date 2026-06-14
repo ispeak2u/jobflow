@@ -7,12 +7,16 @@ import ProgressPanel from '../components/ProgressPanel'
 import SidePanel from '../components/SidePanel'
 import { useJobs } from '../hooks/useJobs'
 import type { JobFilters } from '../hooks/useJobs'
+import { useProfile } from '../hooks/useProfile'
 
 export default function JobSearch() {
-  const [filters, setFilters] = useState<JobFilters>({ status: 'new', sort: 'recent' })
-  const { jobs, loading, error, reload, updateStatus, setJobs } = useJobs(filters)
+  const [filters, setFilters] = useState<JobFilters>({ status: 'new', sort: 'recent', location_type: 'Remote Only' })
+  const { jobs, loading, error, reload, softReload, updateStatus, setJobs } = useJobs(filters)
   const [sourceBoards, setSourceBoards] = useState<string[]>([])
   const [automationSessionId, setAutomationSessionId] = useState<string | null>(null)
+  const { profile } = useProfile()
+
+  const userNeedsSponsorship = profile?.work_auth?.includes('Requires Sponsorship') ?? false
 
   useEffect(() => {
     api.get<string[]>('/jobs/sources').then(setSourceBoards).catch(() => {})
@@ -40,7 +44,7 @@ export default function JobSearch() {
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold text-navy">Job Search</h1>
 
-      <ProgressPanel onComplete={handleSearchComplete} />
+      <ProgressPanel onComplete={handleSearchComplete} onPartialUpdate={softReload} />
 
       <FilterBar filters={filters} onChange={setFilters} sourceBoards={sourceBoards} />
 
@@ -60,6 +64,7 @@ export default function JobSearch() {
             onUpdateStatus={updateStatus}
             onMarkApplied={markApplied}
             onApplyPlaywright={applyViaPlaywright}
+            userNeedsSponsorship={userNeedsSponsorship}
           />
         ))}
       </div>
